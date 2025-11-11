@@ -1,6 +1,13 @@
 package order
 
-import "errors"
+import (
+	"errors"
+	"time"
+)
+
+
+type OrderID int
+type OrderStatus string
 
 // Задание статусов заказа
 const (
@@ -10,48 +17,100 @@ const (
 	StatusAccepted  = "ACCEPTED"
 )
 
-// Order — описание структуры для заказа
-type Order struct {
-	ID     int
-	Status string
-	Total  int
-	Events []string
+type OrderItem struct {
+	OrderItemName string
+	OrderItemPrice int 
 }
 
+// Order — описание структуры для заказа
+type Order struct {
+	id     		OrderID
+	status 		OrderStatus
+	items 		[]OrderItem
+	events 		[]string
+	createdAt 	time.Time
+	updatedAt 	time.Time
+} 
+
 // Создание нового заказа
-func NewOrder(id int) *Order {
+func NewOrder(id OrderID, items []OrderItem) *Order {
+	now := time.Now()
 	return &Order{
-		ID:     id,
-		Status: StatusNew,
+		id:     id,
+		status: StatusNew,
+		items: 	items,
+		events: []string{"Order_Created"},
+		createdAt: now,
+		updatedAt: now,
 	}
+}
+
+func (o *Order) ID() OrderID {
+	return o.id
+}
+
+func (o *Order) Status() OrderStatus {
+	return o.status
+}
+
+
+func (o *Order) Items() []OrderItem {
+	return o.items
+}
+
+
+func (o *Order) Events() []string {
+	return o.events
+}
+
+
+func (o *Order) CreatedAt() time.Time {
+	return o.createdAt
+}
+
+
+func (o *Order) UpdatedAt() time.Time {
+	return o.updatedAt
+}
+
+func (o *Order) GetTotal() int {
+	total := 0
+	for _, item := range o.items {
+		total +=item.OrderItemPrice
+	}
+	return total
 }
 
 // Изменение статуса: оплачено
 func (o *Order) SetPaid() error {
-	if o.Status != StatusNew {
+	if o.status != StatusNew {
 		return errors.New("оплатить можно только новый заказ")
 	}
-	o.Status = StatusPaid
-	o.Events = append(o.Events, "Order_Paid")
+	o.status = StatusPaid
+	o.events = append(o.events, "Order_Paid")
+	o.updatedAt = time.Now()
 	return nil
 }
 
 // Изменение статуса: доставлено
 func (o *Order) SetDelivered() error {
-	if o.Status != StatusPaid {
+	if o.status != StatusPaid {
 		return errors.New("доставить можно только оплаченный заказ")
 	}
-	o.Status = StatusDelivered
-	o.Events = append(o.Events, "Order_Delivered")
+	o.status = StatusDelivered
+	o.events = append(o.events, "Order_Delivered")
+	o.updatedAt = time.Now()
 	return nil
 }
 
 // Изменение статуса: получено клиентом
 func (o *Order) SetAccepted() error {
-	if o.Status != StatusDelivered {
+	if o.status != StatusDelivered {
 		return errors.New("принять можно только доставленный заказ")
 	}
-	o.Status = StatusAccepted
-	o.Events = append(o.Events, "Order_Accepted")
+	o.status = StatusAccepted
+	o.events = append(o.events, "Order_Accepted")
+	o.updatedAt = time.Now()
 	return nil
 }
+

@@ -1,9 +1,15 @@
 package payment
 
+
+// Интерфейс оплаты
+type PaymentSystem interface {
+	Pay(amount int) bool
+}
+
 // MockPayment — фейковая оплата
 type MockPayment struct{}
 
-// Pay — просто возвращает true
-func (MockPayment) Pay() bool {
-	return true
+// Pay — оплата
+func (MockPayment) Pay(amount int) bool {
+	return amount > 0
 }

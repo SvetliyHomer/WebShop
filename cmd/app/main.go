@@ -8,8 +8,14 @@ import (
 )
 
 func main() {
+	
+	items := []order.OrderItem {
+		{OrderItemName: "Notebook", OrderItemPrice: 70000},
+		{OrderItemName: "Phone", OrderItemPrice: 30000},
+		{OrderItemName: "Monitor", OrderItemPrice: 12600},
+	}
 	// Создание нового заказа
-	o := order.NewOrder(1)
+	o := order.NewOrder(1, items)
 
 	// Подключение оплаты
 	pay := payment.MockPayment{}
